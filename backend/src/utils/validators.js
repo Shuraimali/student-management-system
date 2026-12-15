@@ -29,6 +29,24 @@ export function parseOptionalDate(value, label = "date") {
 }
 
 /**
+ * Validates a password when creating a portal user account.
+ */
+export function validatePassword(password, required = true) {
+  if (!password || typeof password !== "string" || !password.trim()) {
+    if (required) {
+      throw new AppError("Password is required.", 400);
+    }
+    return null;
+  }
+
+  if (password.length < 6) {
+    throw new AppError("Password must be at least 6 characters long.", 400);
+  }
+
+  return password;
+}
+
+/**
  * Validates and normalizes department payload fields.
  */
 export function normalizeDepartmentInput(body) {
@@ -49,7 +67,7 @@ export function normalizeDepartmentInput(body) {
 }
 
 /**
- * Validates and normalizes student payload fields.
+ * Validates and normalizes student payload fields (used by Admin CRUD & Registration).
  */
 export function normalizeStudentInput(body) {
   const studentId = body?.studentId?.trim().toUpperCase();
@@ -90,5 +108,32 @@ export function normalizeStudentInput(body) {
     departmentId,
     dateOfBirth,
     enrollmentDate,
+  };
+}
+
+/**
+ * Validates personal fields a logged-in student is allowed to edit on their own profile.
+ */
+export function normalizeStudentSelfUpdate(body) {
+  const firstName = body?.firstName?.trim();
+  const lastName = body?.lastName?.trim();
+  const phone = body?.phone?.trim() || null;
+  const gender = (body?.gender || "OTHER").toUpperCase();
+  const dateOfBirth = parseOptionalDate(body?.dateOfBirth, "dateOfBirth");
+
+  if (!firstName || !lastName) {
+    throw new AppError("First name and last name are required.", 400);
+  }
+
+  if (!VALID_GENDERS.has(gender)) {
+    throw new AppError("Gender must be MALE, FEMALE, or OTHER.", 400);
+  }
+
+  return {
+    firstName,
+    lastName,
+    phone,
+    gender,
+    dateOfBirth,
   };
 }

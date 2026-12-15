@@ -6,9 +6,19 @@ export const authApi = {
     return data.data;
   },
 
+  async register(payload) {
+    const { data } = await axiosClient.post("/auth/register", payload);
+    return data.data;
+  },
+
+  async getPublicDepartments() {
+    const { data } = await axiosClient.get("/auth/departments");
+    return data.data;
+  },
+
   async getMe() {
     const { data } = await axiosClient.get("/auth/me");
-    return data.data.admin;
+    return data.data.user;
   },
 
   async logout() {

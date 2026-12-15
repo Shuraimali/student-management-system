@@ -1,13 +1,29 @@
 import { NavLink } from "react-router-dom";
-import { Building2, GraduationCap, LayoutDashboard, LogOut, Users, X } from "lucide-react";
+import {
+  Building2,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  UserCircle,
+  Users,
+  X,
+} from "lucide-react";
 
-const NAV_ITEMS = [
+const ADMIN_NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/students", label: "Students", icon: Users },
   { to: "/departments", label: "Departments", icon: Building2 },
 ];
 
-export default function Sidebar({ isOpen, onClose, admin, onLogout }) {
+const STUDENT_NAV_ITEMS = [
+  { to: "/my-profile", label: "My Profile", icon: UserCircle },
+  { to: "/departments", label: "Departments", icon: Building2 },
+];
+
+export default function Sidebar({ isOpen, onClose, user, onLogout }) {
+  const isStudent = user?.role === "STUDENT";
+  const navItems = isStudent ? STUDENT_NAV_ITEMS : ADMIN_NAV_ITEMS;
+
   return (
     <>
       {/* Mobile backdrop */}
@@ -34,7 +50,7 @@ export default function Sidebar({ isOpen, onClose, admin, onLogout }) {
                 EduCore
               </span>
               <span className="block text-[11px] font-medium text-slate-400">
-                Admin Portal
+                {isStudent ? "Student Portal" : "Admin Portal"}
               </span>
             </div>
           </div>
@@ -52,9 +68,9 @@ export default function Sidebar({ isOpen, onClose, admin, onLogout }) {
         {/* Navigation links */}
         <nav className="flex-1 space-y-1 px-3 py-5">
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Management
+            {isStudent ? "Student Menu" : "Management"}
           </p>
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -73,17 +89,22 @@ export default function Sidebar({ isOpen, onClose, admin, onLogout }) {
           ))}
         </nav>
 
-        {/* Admin footer */}
+        {/* User footer */}
         <div className="border-t border-slate-800 p-4">
           <div className="mb-3 flex items-center gap-3 rounded-lg bg-slate-800/70 px-3 py-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-sm font-semibold text-indigo-300">
-              {admin?.name?.charAt(0)?.toUpperCase() || "A"}
+              {user?.name?.charAt(0)?.toUpperCase() || "U"}
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-white">
-                {admin?.name || "Administrator"}
-              </p>
-              <p className="truncate text-xs text-slate-400">{admin?.email}</p>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-medium text-white">
+                  {user?.name || "User"}
+                </p>
+                <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-300">
+                  {user?.role || "USER"}
+                </span>
+              </div>
+              <p className="truncate text-xs text-slate-400">{user?.email}</p>
             </div>
           </div>
 

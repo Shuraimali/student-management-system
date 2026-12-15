@@ -15,6 +15,16 @@ export const studentApi = {
     return data.data;
   },
 
+  async getMyProfile() {
+    const { data } = await axiosClient.get("/students/me");
+    return data.data;
+  },
+
+  async updateMyProfile(payload) {
+    const { data } = await axiosClient.put("/students/me", payload);
+    return data.data;
+  },
+
   async create(payload) {
     const { data } = await axiosClient.post("/students", payload);
     return data.data;

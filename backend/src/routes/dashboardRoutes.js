@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { getDashboardStats } from "../controllers/dashboardController.js";
-import { requireAuth } from "../middleware/authMiddleware.js";
+import { requireAuth, requireRole } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireAuth, requireRole("ADMIN"));
 
 router.get("/stats", getDashboardStats);
 

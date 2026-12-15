@@ -7,6 +7,7 @@ const INITIAL_FORM = {
   firstName: "",
   lastName: "",
   email: "",
+  password: "",
   phone: "",
   gender: "OTHER",
   dateOfBirth: "",
@@ -40,6 +41,7 @@ export default function StudentFormModal({
         firstName: student.firstName || "",
         lastName: student.lastName || "",
         email: student.email || "",
+        password: "",
         phone: student.phone || "",
         gender: student.gender || "OTHER",
         dateOfBirth: toDateInputValue(student.dateOfBirth),
@@ -64,10 +66,14 @@ export default function StudentFormModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({
+    const payload = {
       ...form,
       departmentId: Number(form.departmentId),
-    });
+    };
+    if (student || !payload.password.trim()) {
+      delete payload.password;
+    }
+    onSubmit(payload);
   };
 
   return (
@@ -78,7 +84,7 @@ export default function StudentFormModal({
       subtitle={
         student
           ? `Updating profile for ${student.firstName} ${student.lastName}`
-          : "Fill in student details and assign an academic department"
+          : "Fill in student details and optionally set a portal login password"
       }
       maxWidth="max-w-2xl"
     >
@@ -244,6 +250,23 @@ export default function StudentFormModal({
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
             />
           </div>
+
+          {!student && (
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Portal Login Password (optional)
+              </label>
+              <input
+                type="password"
+                name="password"
+                minLength={6}
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Leave blank for record-only, or set min. 6 chars so student can log in"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">

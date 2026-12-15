@@ -5,15 +5,18 @@ import {
   getDepartments,
   updateDepartment,
 } from "../controllers/departmentController.js";
-import { requireAuth } from "../middleware/authMiddleware.js";
+import { requireAuth, requireRole } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
 router.use(requireAuth);
 
-router.get("/", getDepartments);
-router.post("/", createDepartment);
-router.put("/:id", updateDepartment);
-router.delete("/:id", deleteDepartment);
+// Both Admins and Students can view departments
+router.get("/", requireRole("ADMIN", "STUDENT"), getDepartments);
+
+// Only Admins can create, edit, or delete departments
+router.post("/", requireRole("ADMIN"), createDepartment);
+router.put("/:id", requireRole("ADMIN"), updateDepartment);
+router.delete("/:id", requireRole("ADMIN"), deleteDepartment);
 
 export default router;

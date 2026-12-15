@@ -9,13 +9,14 @@ async function main() {
 
   // 1. Seed initial Admin user
   const adminPasswordHash = await bcrypt.hash("Admin@123", 10);
-  const admin = await prisma.admin.upsert({
+  const admin = await prisma.user.upsert({
     where: { email: "admin@sms.edu" },
-    update: {},
+    update: { role: "ADMIN" },
     create: {
       name: "System Administrator",
       email: "admin@sms.edu",
       passwordHash: adminPasswordHash,
+      role: "ADMIN",
     },
   });
   console.log(`Admin ready: ${admin.email}`);
@@ -63,7 +64,20 @@ async function main() {
   }
   console.log(`Seeded ${Object.keys(departments).length} departments.`);
 
-  // 3. Seed initial Students linked to Departments
+  // 3. Seed a demo Student login account linked to STU-2026-001
+  const studentPasswordHash = await bcrypt.hash("Student@123", 10);
+  const demoStudentUser = await prisma.user.upsert({
+    where: { email: "maya.patel@student.sms.edu" },
+    update: { role: "STUDENT" },
+    create: {
+      name: "Maya Patel",
+      email: "maya.patel@student.sms.edu",
+      passwordHash: studentPasswordHash,
+      role: "STUDENT",
+    },
+  });
+
+  // 4. Seed initial Students linked to Departments
   const studentData = [
     {
       studentId: "STU-2026-001",
@@ -76,6 +90,7 @@ async function main() {
       enrollmentDate: new Date("2026-09-01"),
       status: "ACTIVE",
       departmentId: departments.CS.id,
+      userId: demoStudentUser.id,
     },
     {
       studentId: "STU-2026-002",
@@ -166,11 +181,11 @@ async function main() {
   for (const student of studentData) {
     await prisma.student.upsert({
       where: { studentId: student.studentId },
-      update: {},
+      update: student.userId ? { userId: student.userId } : {},
       create: student,
     });
   }
-  console.log(`Seeded ${studentData.length} students.`);
+  console.log(`Seeded ${studentData.length} students (demo student: maya.patel@student.sms.edu).`);
 }
 
 main()

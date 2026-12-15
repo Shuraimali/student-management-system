@@ -4,7 +4,7 @@ import { verifyAuthToken } from "../utils/jwt.js";
 
 /**
  * Protects private routes by validating the Bearer JWT in the Authorization header
- * and loading the corresponding admin record onto req.admin.
+ * and loading the corresponding user record onto req.user.
  */
 export async function requireAuth(req, _res, next) {
   try {
@@ -19,16 +19,29 @@ export async function requireAuth(req, _res, next) {
     }
 
     const decoded = verifyAuthToken(token);
-    const admin = await prisma.admin.findUnique({
-      where: { id: decoded.adminId },
-      select: { id: true, name: true, email: true, createdAt: true },
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        student: {
+          select: {
+            id: true,
+            studentId: true,
+            departmentId: true,
+          },
+        },
+      },
     });
 
-    if (!admin) {
-      throw new AppError("Admin account no longer exists.", 401);
+    if (!user) {
+      throw new AppError("User account no longer exists.", 401);
     }
 
-    req.admin = admin;
+    req.user = user;
     next();
   } catch (error) {
     if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
@@ -36,4 +49,18 @@ export async function requireAuth(req, _res, next) {
     }
     return next(error);
   }
+}
+
+/**
+ * Restricts route access to users whose role matches one of `allowedRoles`.
+ */
+export function requireRole(...allowedRoles) {
+  return (req, _res, next) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return next(
+        new AppError("You do not have permission to perform this action.", 403)
+      );
+    }
+    return next();
+  };
 }

@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const TOKEN_KEY = "sms_token";
-export const ADMIN_KEY = "sms_admin";
+export const USER_KEY = "sms_user";
 
 const axiosClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
@@ -27,10 +27,12 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isLoginRequest = error.config?.url?.includes("/auth/login");
-    if (error.response?.status === 401 && !isLoginRequest) {
+    const isAuthRequest =
+      error.config?.url?.includes("/auth/login") ||
+      error.config?.url?.includes("/auth/register");
+    if (error.response?.status === 401 && !isAuthRequest) {
       localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(ADMIN_KEY);
+      localStorage.removeItem(USER_KEY);
       window.dispatchEvent(new Event("sms:unauthorized"));
     }
     return Promise.reject(error);

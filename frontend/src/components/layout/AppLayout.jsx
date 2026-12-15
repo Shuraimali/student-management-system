@@ -14,20 +14,24 @@ const ROUTE_META = {
     subtitle: "Register, search, filter, and maintain student records",
   },
   "/departments": {
-    title: "Department Management",
-    subtitle: "Organize academic departments and monitor enrollment capacity",
+    title: "Academic Departments",
+    subtitle: "Explore departments and enrollment capacity",
+  },
+  "/my-profile": {
+    title: "My Student Profile",
+    subtitle: "View your academic status and update personal contact details",
   },
 };
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { admin, logout } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const meta = ROUTE_META[location.pathname] || {
     title: "Student Management System",
-    subtitle: "Administrative Console",
+    subtitle: "EduCore Portal",
   };
 
   const handleLogout = async () => {
@@ -40,7 +44,7 @@ export default function AppLayout() {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        admin={admin}
+        user={user}
         onLogout={handleLogout}
       />
 
@@ -49,7 +53,7 @@ export default function AppLayout() {
           title={meta.title}
           subtitle={meta.subtitle}
           onMenuClick={() => setSidebarOpen(true)}
-          admin={admin}
+          user={user}
           onLogout={handleLogout}
         />
 

@@ -5,8 +5,10 @@ import { departmentApi } from "../api/departmentApi";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 import Spinner from "../components/common/Spinner";
 import DepartmentFormModal from "../components/departments/DepartmentFormModal";
+import { useAuth } from "../context/AuthContext";
 
 export default function DepartmentsPage() {
+  const { isAdmin } = useAuth();
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -91,18 +93,22 @@ export default function DepartmentsPage() {
             Academic Departments ({departments.length})
           </h2>
           <p className="text-xs text-slate-500">
-            Departments with enrolled students cannot be deleted until students are reassigned.
+            {isAdmin
+              ? "Departments with enrolled students cannot be deleted until students are reassigned."
+              : "Browse academic departments and department heads across the institution."}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Department</span>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Department</span>
+          </button>
+        )}
       </div>
 
       {error && (
@@ -121,7 +127,7 @@ export default function DepartmentsPage() {
             No departments created yet
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Add your first department to organize students.
+            Academic departments will appear here once added.
           </p>
         </div>
       ) : (
@@ -144,32 +150,34 @@ export default function DepartmentsPage() {
                       </h3>
                     </div>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(dept)}
-                        className="rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
-                        title="Edit department"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingDepartment(dept)}
-                        className={`rounded-lg p-1.5 transition ${
-                          hasStudents
-                            ? "text-slate-300 hover:bg-slate-100 hover:text-slate-500"
-                            : "text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                        }`}
-                        title={
-                          hasStudents
-                            ? "Department has enrolled students"
-                            : "Delete department"
-                        }
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+                    {isAdmin && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(dept)}
+                          className="rounded-lg p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
+                          title="Edit department"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingDepartment(dept)}
+                          className={`rounded-lg p-1.5 transition ${
+                            hasStudents
+                              ? "text-slate-300 hover:bg-slate-100 hover:text-slate-500"
+                              : "text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                          }`}
+                          title={
+                            hasStudents
+                              ? "Department has enrolled students"
+                              : "Delete department"
+                          }
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <p className="mt-2 line-clamp-2 text-sm text-slate-600">
@@ -195,31 +203,33 @@ export default function DepartmentsPage() {
         </div>
       )}
 
-      {/* Add / Edit Modal */}
-      <DepartmentFormModal
-        isOpen={formModalOpen}
-        onClose={() => setFormModalOpen(false)}
-        onSubmit={handleSaveDepartment}
-        department={editingDepartment}
-        submitting={formSubmitting}
-        serverError={formError}
-      />
+      {isAdmin && (
+        <>
+          <DepartmentFormModal
+            isOpen={formModalOpen}
+            onClose={() => setFormModalOpen(false)}
+            onSubmit={handleSaveDepartment}
+            department={editingDepartment}
+            submitting={formSubmitting}
+            serverError={formError}
+          />
 
-      {/* Delete Confirmation */}
-      <ConfirmDialog
-        isOpen={Boolean(deletingDepartment)}
-        onClose={() => setDeletingDepartment(null)}
-        onConfirm={handleDeleteDepartment}
-        title="Delete Department"
-        message={
-          deletingDepartment
-            ? deletingDepartment.studentCount > 0
-              ? `"${deletingDepartment.name}" currently has ${deletingDepartment.studentCount} enrolled student(s). Attempting to delete will be blocked until those students are reassigned.`
-              : `Are you sure you want to delete "${deletingDepartment.name}" (${deletingDepartment.code})?`
-            : ""
-        }
-        isSubmitting={deleteSubmitting}
-      />
+          <ConfirmDialog
+            isOpen={Boolean(deletingDepartment)}
+            onClose={() => setDeletingDepartment(null)}
+            onConfirm={handleDeleteDepartment}
+            title="Delete Department"
+            message={
+              deletingDepartment
+                ? deletingDepartment.studentCount > 0
+                  ? `"${deletingDepartment.name}" currently has ${deletingDepartment.studentCount} enrolled student(s). Attempting to delete will be blocked until those students are reassigned.`
+                  : `Are you sure you want to delete "${deletingDepartment.name}" (${deletingDepartment.code})?`
+                : ""
+            }
+            isSubmitting={deleteSubmitting}
+          />
+        </>
+      )}
     </div>
   );
 }

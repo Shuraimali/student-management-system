@@ -200,6 +200,7 @@ export default function StudentsPage() {
                   <th className="px-5 py-3.5">Department</th>
                   <th className="px-5 py-3.5">Phone</th>
                   <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Portal Access</th>
                   <th className="px-5 py-3.5">Enrolled</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
@@ -229,6 +230,17 @@ export default function StudentsPage() {
                     </td>
                     <td className="px-5 py-3.5">
                       <StatusBadge status={student.status} />
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                          student.user
+                            ? "bg-sky-50 text-sky-700"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {student.user ? "Enabled" : "Record Only"}
+                      </span>
                     </td>
                     <td className="px-5 py-3.5 text-xs text-slate-500">
                       {new Date(student.enrollmentDate).toLocaleDateString()}

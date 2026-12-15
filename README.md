@@ -4,11 +4,12 @@ A full-stack administrative **Student Management System** built with **React.js 
 
 ## Features
 
-- **Admin Authentication:** Secure login/logout with `bcrypt` password hashing, signed JWT tokens, and protected React & Express routes.
-- **Administrative Dashboard:** KPI summary cards (Total Students, Total Departments, Active Students, Graduated), department distribution breakdown, and recently registered students.
-- **Student Management:** Full CRUD (Register, View, Edit, Delete) with live debounced search (by name, student ID, or email), department filtering, and status filtering (`ACTIVE`, `INACTIVE`, `GRADUATED`).
-- **Department Management:** Full CRUD with enrolled student counts and safe-delete protection (blocks deleting a department while students are enrolled in it).
-- **Responsive UI/UX:** Persistent desktop sidebar, mobile slide-over drawer, sticky top navigation bar, modals, confirmation dialogs, and responsive tables/cards.
+- **Multi-User Role-Based Authentication:** Admin and Student login/logout, student self-registration (`/register`), `bcrypt` password hashing, signed JWTs with role claims, and role-protected React & Express routes.
+- **Administrative Dashboard (Admin):** KPI summary cards (Total Students, Total Departments, Active Students, Graduated), department distribution breakdown, and recently registered students.
+- **Student Management (Admin):** Full CRUD with live debounced search (by name, student ID, or email), department/status filtering, and optional portal login creation when registering a student.
+- **Student Portal (`/my-profile`):** Logged-in students view their academic status and department info and update personal contact details.
+- **Department Management:** Full CRUD for Admins (with safe-delete protection) and read-only department directory for Students.
+- **Responsive UI/UX:** Role-aware desktop sidebar, mobile slide-over drawer, sticky top navigation bar, modals, confirmation dialogs, and responsive tables/cards.
 
 ## Tech Stack
 
@@ -98,10 +99,10 @@ npm run dev
 
 Frontend runs on `http://localhost:5173`.
 
-### 4. Default Seeded Admin Credentials
+### 4. Default Seeded Portal Accounts
 
-- **Email:** `admin@sms.edu`
-- **Password:** `Admin@123`
+- **Admin:** `admin@sms.edu` / `Admin@123`
+- **Student:** `maya.patel@student.sms.edu` / `Student@123`
 
 ## Running Backend Tests
 
@@ -115,16 +116,20 @@ npm test
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | Public | API health check |
-| `POST` | `/api/auth/login` | Public | Admin login (returns JWT) |
-| `GET` | `/api/auth/me` | Bearer JWT | Get current admin profile |
+| `POST` | `/api/auth/login` | Public | Admin/Student login (returns JWT + role) |
+| `POST` | `/api/auth/register` | Public | Student self-registration |
+| `GET` | `/api/auth/departments` | Public | Department list for sign-up dropdown |
+| `GET` | `/api/auth/me` | Bearer JWT | Get current user profile & role |
 | `POST` | `/api/auth/logout` | Bearer JWT | Logout endpoint |
-| `GET` | `/api/dashboard/stats` | Bearer JWT | Summary KPIs, department breakdown, recent students |
-| `GET` | `/api/departments` | Bearer JWT | List departments with student counts |
-| `POST` | `/api/departments` | Bearer JWT | Create department |
-| `PUT` | `/api/departments/:id` | Bearer JWT | Update department |
-| `DELETE` | `/api/departments/:id` | Bearer JWT | Delete department (blocked with `409` if students enrolled) |
-| `GET` | `/api/students` | Bearer JWT | List students (`?search=`, `?departmentId=`, `?status=`) |
-| `GET` | `/api/students/:id` | Bearer JWT | Get single student |
-| `POST` | `/api/students` | Bearer JWT | Register new student |
-| `PUT` | `/api/students/:id` | Bearer JWT | Update student |
-| `DELETE` | `/api/students/:id` | Bearer JWT | Delete student |
+| `GET` | `/api/dashboard/stats` | Admin | Summary KPIs, department breakdown, recent students |
+| `GET` | `/api/departments` | Admin / Student | List departments with student counts |
+| `POST` | `/api/departments` | Admin | Create department |
+| `PUT` | `/api/departments/:id` | Admin | Update department |
+| `DELETE` | `/api/departments/:id` | Admin | Delete department (blocked with `409` if students enrolled) |
+| `GET` | `/api/students/me` | Student | View own student profile |
+| `PUT` | `/api/students/me` | Student | Update own personal contact info |
+| `GET` | `/api/students` | Admin | List students (`?search=`, `?departmentId=`, `?status=`) |
+| `GET` | `/api/students/:id` | Admin | Get single student |
+| `POST` | `/api/students` | Admin | Register new student (optionally with portal password) |
+| `PUT` | `/api/students/:id` | Admin | Update student |
+| `DELETE` | `/api/students/:id` | Admin | Delete student (and linked Student user if any) |

@@ -1,13 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { authApi } from "../api/authApi";
-import { ADMIN_KEY, TOKEN_KEY } from "../api/axiosClient";
+import { TOKEN_KEY, USER_KEY } from "../api/axiosClient";
 
 const AuthContext = createContext(null);
 
+export function getHomePathForRole(role) {
+  return role === "STUDENT" ? "/my-profile" : "/dashboard";
+}
+
 export function AuthProvider({ children }) {
-  const [admin, setAdmin] = useState(() => {
+  const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem(ADMIN_KEY);
+      const saved = localStorage.getItem(USER_KEY);
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -18,9 +22,16 @@ export function AuthProvider({ children }) {
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(ADMIN_KEY);
+    localStorage.removeItem(USER_KEY);
     setToken(null);
-    setAdmin(null);
+    setUser(null);
+  }, []);
+
+  const persistSession = useCallback((nextToken, nextUser) => {
+    localStorage.setItem(TOKEN_KEY, nextToken);
+    localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    setToken(nextToken);
+    setUser(nextUser);
   }, []);
 
   // Verify existing JWT on app startup
@@ -33,10 +44,10 @@ export function AuthProvider({ children }) {
         return;
       }
       try {
-        const verifiedAdmin = await authApi.getMe();
+        const verifiedUser = await authApi.getMe();
         if (active) {
-          setAdmin(verifiedAdmin);
-          localStorage.setItem(ADMIN_KEY, JSON.stringify(verifiedAdmin));
+          setUser(verifiedUser);
+          localStorage.setItem(USER_KEY, JSON.stringify(verifiedUser));
         }
       } catch {
         if (active) {
@@ -63,11 +74,14 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const result = await authApi.login(credentials);
-    localStorage.setItem(TOKEN_KEY, result.token);
-    localStorage.setItem(ADMIN_KEY, JSON.stringify(result.admin));
-    setToken(result.token);
-    setAdmin(result.admin);
-    return result.admin;
+    persistSession(result.token, result.user);
+    return result.user;
+  };
+
+  const register = async (payload) => {
+    const result = await authApi.register(payload);
+    persistSession(result.token, result.user);
+    return result.user;
   };
 
   const logout = async () => {
@@ -85,11 +99,14 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider
       value={{
-        admin,
+        user,
         token,
         loading,
-        isAuthenticated: Boolean(token && admin),
+        isAuthenticated: Boolean(token && user),
+        isAdmin: user?.role === "ADMIN",
+        isStudent: user?.role === "STUDENT",
         login,
+        register,
         logout,
       }}
     >
