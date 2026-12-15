@@ -9,10 +9,21 @@ import studentRoutes from "./routes/studentRoutes.js";
 
 const app = express();
 
-// Allow requests from the React Vite dev server
+const allowedOrigins = new Set([
+  ...env.clientUrl.split(",").map((origin) => origin.trim()).filter(Boolean),
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+
+// Allow requests from configured React Vite dev server origins
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );

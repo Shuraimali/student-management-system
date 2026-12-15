@@ -84,6 +84,15 @@ export function AuthProvider({ children }) {
     return result.user;
   };
 
+  const updateUser = useCallback((partial) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...partial };
+      localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
   const logout = async () => {
     try {
       if (token) {
@@ -107,6 +116,7 @@ export function AuthProvider({ children }) {
         isStudent: user?.role === "STUDENT",
         login,
         register,
+        updateUser,
         logout,
       }}
     >

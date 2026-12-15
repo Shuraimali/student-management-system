@@ -319,11 +319,16 @@ describe("Student Management System Multi-User API", () => {
       department: { id: 1, code: "CS", name: "Computer Science" },
       user: data.userId ? { id: data.userId, email: data.email, role: "STUDENT" } : null,
     });
+    let syncedUserUpdate = null;
+    prisma.user.update = async ({ data }) => {
+      syncedUserUpdate = data;
+      return { id: 20, ...data };
+    };
     prisma.student.update = async ({ where, data }) => ({
       id: where.id,
       ...data,
       department: { id: 1, code: "CS", name: "Computer Science" },
-      user: null,
+      user: { id: 20, email: data.email, role: "STUDENT" },
     });
     prisma.student.findUnique = async ({ where }) =>
       where.id === 10 ? { id: 10, userId: 20 } : null;
@@ -358,13 +363,14 @@ describe("Student Management System Multi-User API", () => {
         studentId: "STU-2026-010",
         firstName: "Jordan",
         lastName: "Lee",
-        email: "jordan.lee@student.sms.edu",
+        email: "jordan.new@student.sms.edu",
         status: "GRADUATED",
         departmentId: 1,
       }),
     });
     assert.equal(updateRes.status, 200);
     assert.equal(updateRes.body.data.status, "GRADUATED");
+    assert.equal(syncedUserUpdate.email, "jordan.new@student.sms.edu");
 
     const deleteRes = await request("/api/students/10", {
       method: "DELETE",

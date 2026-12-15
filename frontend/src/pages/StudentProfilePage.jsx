@@ -4,6 +4,7 @@ import { getErrorMessage } from "../api/axiosClient";
 import { studentApi } from "../api/studentApi";
 import Spinner from "../components/common/Spinner";
 import StatusBadge from "../components/common/StatusBadge";
+import { useAuth } from "../context/AuthContext";
 
 function toDateInputValue(isoString) {
   if (!isoString) return "";
@@ -11,6 +12,7 @@ function toDateInputValue(isoString) {
 }
 
 export default function StudentProfilePage() {
+  const { updateUser } = useAuth();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
     firstName: "",
@@ -68,6 +70,7 @@ export default function StudentProfilePage() {
     try {
       const updated = await studentApi.updateMyProfile(form);
       setProfile(updated);
+      updateUser({ name: `${updated.firstName} ${updated.lastName}` });
       setSuccessMessage("Your personal details were updated.");
     } catch (err) {
       setError(getErrorMessage(err, "Failed to update your profile."));

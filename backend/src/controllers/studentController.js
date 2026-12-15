@@ -214,18 +214,60 @@ export async function createStudent(req, res, next) {
 
 /**
  * PUT /api/students/:id
- * Updates an existing student's information or department assignment.
+ * Updates a student's info, keeps any linked User account in sync,
+ * and optionally creates or resets their portal password.
  */
 export async function updateStudent(req, res, next) {
   try {
     const id = parsePositiveInt(req.params.id, "student ID");
     const data = normalizeStudentInput(req.body);
+    const password = validatePassword(req.body?.password, false);
     await ensureDepartmentExists(data.departmentId);
 
-    const student = await prisma.student.update({
+    const existing = await prisma.student.findUnique({
       where: { id },
-      data,
-      include: studentInclude,
+      select: { id: true, userId: true },
+    });
+
+    if (!existing) {
+      throw new AppError("Student not found.", 404);
+    }
+
+    const passwordHash = password ? await bcrypt.hash(password, 10) : null;
+
+    const student = await prisma.$transaction(async (tx) => {
+      let nextUserId = existing.userId;
+      const fullName = `${data.firstName} ${data.lastName}`;
+
+      if (existing.userId) {
+        const userUpdates = {
+          name: fullName,
+          email: data.email,
+        };
+        if (passwordHash) {
+          userUpdates.passwordHash = passwordHash;
+        }
+        await tx.user.update({
+          where: { id: existing.userId },
+          data: userUpdates,
+        });
+      } else if (passwordHash) {
+        const createdUser = await tx.user.create({
+          data: {
+            name: fullName,
+            email: data.email,
+            passwordHash,
+            role: "STUDENT",
+          },
+        });
+        nextUserId = createdUser.id;
+      }
+
+      return tx.student.update({
+        where: { id },
+        data: { ...data, userId: nextUserId },
+        include: studentInclude,
+      });
     });
 
     res.json({
