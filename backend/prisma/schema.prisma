@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
+
+model Department {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  name        String    @unique
+  description String?
+  headOfDept  String?   @map("head_of_dept")
+  students    Student[]
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("departments")
+}
+
+model Student {
+  id             Int           @id @default(autoincrement())
+  studentId      String        @unique @map("student_id")
+  firstName      String        @map("first_name")
+  lastName       String        @map("last_name")
+  email          String        @unique
+  phone          String?
+  gender         Gender        @default(OTHER)
+  dateOfBirth    DateTime?     @map("date_of_birth")
+  enrollmentDate DateTime      @default(now()) @map("enrollment_date")
+  status         StudentStatus @default(ACTIVE)
+  departmentId   Int           @map("department_id")
+  department     Department    @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([departmentId])
+  @@index([lastName, firstName])
+  @@map("students")
+}
