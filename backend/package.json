@@ -6,10 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
+    "build": "prisma generate",
     "start": "node src/server.js",
+    "start:prod": "npx prisma migrate deploy && node src/server.js",
     "test": "node --test tests/api.test.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "node prisma/seed.js",
     "prisma:studio": "prisma studio"
   },
