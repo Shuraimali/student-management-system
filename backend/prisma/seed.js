@@ -5,6 +5,15 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
+  const onlyIfEmpty = process.argv.includes("--if-empty");
+  if (onlyIfEmpty) {
+    const existingUsers = await prisma.user.count();
+    if (existingUsers > 0) {
+      console.log("Database already initialized; skipping seed.");
+      return;
+    }
+  }
+
   console.log("Seeding database...");
 
   // 1. Seed initial Admin user
